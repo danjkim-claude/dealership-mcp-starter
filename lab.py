@@ -48,6 +48,8 @@ BOARD = """
     Old Mill Motors          48
     -----------------------------
     Group                   592
+
+    Total gross, front plus back, on those 592:  $2,012,899
 """
 
 

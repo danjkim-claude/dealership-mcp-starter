@@ -18,7 +18,7 @@ In a second terminal:
     claude mcp add --scope project dealership -- uv run --project .. ../server/server.py
     claude
 
-Approve the server when Claude asks. Type `/mcp` and check that `dealership` is connected.
+Claude first asks if you trust this folder. The answer starts on **No**, so move to yes before you press Enter. Then approve the `dealership` server. Type `/mcp` and check that it is connected before you ask anything.
 
 If the `add` command gives an error on Windows, copy `.mcp.json` from `checkpoints/lab-1-done/ask/` into `ask/`.
 
@@ -26,15 +26,26 @@ If the `add` command gives an error on Windows, copy `.mcp.json` from `checkpoin
 
 > How many cars did we sell last month?
 
-Then compare with the board the sales managers keep:
+> What was our total gross last month?
+
+Before January 5, say "in December 2026" instead of "last month". Then compare both with the board the sales managers keep:
 
     uv run lab.py board
 
-Ask Claude to show the SQL it wrote, and find out why the numbers differ. Compare with your neighbor. You may not have the same wrong number.
+Ask Claude to show the SQL it wrote, and find out why the numbers differ. Compare with your neighbor.
 
+Cars sold:
+
+- **592** is right. The stronger models often get it by guessing what the `sale_class` codes mean from the prices. Nothing in the database confirms the guess, and your neighbor may not have made it.
+- **849** left out the unwound deals but counted wholesale and dealer trades.
 - **867** counts every deal with a sale or lease deal type. Wholesale and dealer trades carry the same type as a retail sale.
-- Something a little lower usually means it also dropped the unwound deals.
-- If Claude noticed the `sale_class` codes and asked what they mean, that is the best a bare connection can do. It still cannot answer, because the database does not say.
+
+Total gross should be $2,012,899:
+
+- **About $1,956,000** is the usual answer, even from a Claude that counted the cars correctly. It includes wholesale and dealer trades, which lost about $56,000. It looks reasonable and nothing warns you.
+- **About $2,014,000** counted everything, unwound deals too. It is close by luck.
+
+That is the problem with a bare connection. It can be right on one question and wrong on the next, and both answers sound just as sure.
 
 Now ask it again in a new session, worded another way. See if the number holds.
 

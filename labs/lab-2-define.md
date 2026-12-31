@@ -26,9 +26,9 @@ Read what it wrote. Would your controller agree with the `meaning` line?
 
 ## 2. Swap the tools (10 min)
 
-> In server/server.py, replace list_tables and run_sql with three tools: list_metrics, describe_metric(metric) and query_metric(metric, period, by, stores, compare). Use engine.load() and engine.answer(), on the READER_URL login. by and stores are lists and default to empty. compare defaults to an empty string. When engine.Refusal is raised, return {"refused": the reason}. In the tool descriptions, tell Claude to treat today as January 5, 2027, to start with list_metrics, to give the status with every number, and to pass on a refusal and stop.
+> In server/server.py, replace list_tables and run_sql with three tools: list_metrics, describe_metric(metric) and query_metric(metric, period, by, stores, compare). Use engine.load() and engine.answer(), on the READER_URL login. by and stores are lists and default to empty. compare defaults to an empty string. When engine.Refusal is raised, return {"refused": the reason}. In the tool descriptions, tell Claude to treat today as January 5, 2027 whatever its own clock says, to send last_month for last month, to start with list_metrics, to give the status with every number, and to pass on a refusal and stop.
 
-Restart Claude in `ask/` and ask the Lab 1 question again. It should say 592.
+Restart Claude in `ask/` and ask how many cars we sold last month again. It should say 592 for everyone in the room. Total gross comes in step 4.
 
 ## 3. Add a refusal (10 min)
 

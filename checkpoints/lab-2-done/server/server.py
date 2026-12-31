@@ -30,7 +30,8 @@ def query_metric(metric: str, period: str, by: list[str] = [], stores: list[str]
 
     metric: a key from list_metrics.
     period: yesterday, month_to_date, last_month, year_to_date, or a month like 2026-11.
-        Today is January 5, 2027 in the practice data, so last_month is December 2026.
+        For "last month" always send last_month, never a month you worked out yourself. This server keeps its own
+        date: today is January 5, 2027 here, so last_month is December 2026, whatever your own clock says.
     by: breakdowns listed for that metric, for example ["store"].
     stores: store names to limit to. Leave empty for all.
     compare: "goal" or "last_year". Leave empty for neither.
