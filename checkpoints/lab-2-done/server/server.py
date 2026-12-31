@@ -30,11 +30,13 @@ def query_metric(metric: str, period: str, by: list[str] = [], stores: list[str]
 
     metric: a key from list_metrics.
     period: yesterday, month_to_date, last_month, year_to_date, or a month like 2026-11.
+        Today is January 5, 2027 in the practice data, so last_month is December 2026.
     by: breakdowns listed for that metric, for example ["store"].
     stores: store names to limit to. Leave empty for all.
     compare: "goal" or "last_year". Leave empty for neither.
 
-    Always give the status with the number. If the answer is "refused", pass on the reason and stop.
+    Always give the status with the number: agreed is signed off, working is in use but not signed off,
+    proposed is a first draft. If the answer is "refused", pass on the reason and stop.
     """
     try:
         with connect("READER_URL") as conn:

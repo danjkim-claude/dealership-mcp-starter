@@ -6,18 +6,20 @@
 
 The server can add a row through a function. It cannot read, change or delete the log.
 
-> Update server.py so every query_metric and run_sql call writes one row with gov.log_question, whether it was answered, refused or failed. Add a first argument called question to both tools, for what the person asked in their own words. Use a separate connection on APP_URL with write=True, even for run_sql, and Jsonb for the detail. If the row cannot be written, return an error and no answer.
+> Update server.py so every query_metric and run_sql call writes one row with gov.log_question, whether it was answered, refused or failed. Add a first argument called question to both tools, for what the person asked in their own words. Use a separate connection on APP_URL with write=True, even for run_sql, and Jsonb for the detail, with the metric under the key metric. If the row cannot be written, return an error and no answer.
 
 ## 2. Set a limit (5 min)
 
 > Before each question, compare gov.questions_today() with the person's daily_limit. Refuse when they reach it.
 
-Restart Claude in `ask/`. Then set a low limit for Casey, sign in as Casey, and ask a question:
+Set a low limit for Casey and sign in as Casey:
 
     uv run lab.py limit casey.morgan 1
     uv run lab.py signin casey.morgan
 
-Everything Casey asked today counts, tests included. Set it back afterwards:
+Restart Claude in `ask/` and ask two questions: how many cars did we sell last month, then how many repair orders did we close last month. The first is answered and the second is refused. Every question logged today counts, tests included, so if you already ran test 4 the first is refused too. The day starts over at midnight GMT.
+
+**Set it back before you go on.** Later tests fail if you forget:
 
     uv run lab.py limit casey.morgan 200
 
@@ -51,7 +53,7 @@ It lands on the backlog you read next. Test rows are cleared from the backlog, s
 
     uv run lab.py golden
 
-It takes a few minutes and uses your Claude plan. While it runs, add a question about the metric you wrote.
+It takes a few minutes and uses your Claude plan. While it runs, add a question about the metric you wrote. It counts the next time you run it.
 
 | Mark | What happened | What to fix |
 |---|---|---|

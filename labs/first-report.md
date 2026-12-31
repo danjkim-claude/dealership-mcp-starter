@@ -6,7 +6,7 @@ A one-page morning report, built only from your catalog. Work in `ask/`.
 
 > List the metrics you have.
 
-Choose four or five across sales and service. Every number on the page will have a definition and an owner.
+Choose four or five across sales and service. Leave out payroll and expenses: they are booked by the month, so they are empty for a month that just started. Every number on the page will have a definition and an owner.
 
 ## 2. Build (10 min)
 

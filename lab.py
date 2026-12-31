@@ -12,6 +12,7 @@
     uv run lab.py checkpoint lab-2-done    load a finished lab (your work is backed up first)
 """
 import asyncio
+import importlib.util
 import json
 import os
 import re
@@ -34,6 +35,7 @@ from psycopg.rows import dict_row                   # noqa: E402
 ORDER = ["start", "lab-1-done", "lab-2-done", "session-1-done", "lab-3-done", "lab-4-done"]
 CLAUDE_NEEDED = (2, 1, 314)      # first version with both folder locks used in ask/.claude/settings.json
 SIGNED_IN = ROOT / ".signed-in-as"
+LOGINS = ["OWNER_URL", "READER_URL", "APP_URL", "LEADER_URL"]
 
 BOARD = """
   December 2026 sales board, from the sales managers. Cars delivered to customers.
@@ -49,9 +51,17 @@ BOARD = """
 """
 
 
-def setting(name):
-    from db import setting as read
-    return read(name)
+def own_copy_of_db():
+    """The helper reads .env with the original db.py, so it still works when server/ is broken or gone."""
+    spec = importlib.util.spec_from_file_location("lab_db", ROOT / "checkpoints" / "start" / "server" / "db.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.ROOT = ROOT
+    return module
+
+
+lab_db = own_copy_of_db()
+setting = lab_db.setting
 
 
 def login_name(name):
@@ -73,8 +83,9 @@ def exists(db, name):
 
 def check():
     try:
-        with psycopg.connect(setting("READER_URL"), connect_timeout=20) as db:
-            db.execute("select 1")
+        for login in LOGINS:
+            with psycopg.connect(setting(login), connect_timeout=20) as db:
+                db.execute("select 1")
     except psycopg.OperationalError as e:
         sys.exit(f"not connected\n{e}\nCheck that .env is your seat file and that you are online.")
     print("connected")
@@ -139,6 +150,8 @@ def checkpoint(name=None):
     if name not in ORDER:
         sys.exit("Choose one: " + ", ".join(ORDER))
     mine = [ROOT / "server", ROOT / "sql", ROOT / "ask" / ".mcp.json", ROOT / "ask" / ".claude" / "skills"]
+    reader = login_name("READER_URL")
+    owner().close()                                # no connection, no changes: stop before any file moves
     backup = ROOT / "backups" / datetime.now().strftime("%Y-%m-%d-%H%M%S")
     skip = shutil.ignore_patterns("__pycache__")
     for p in mine:
@@ -151,8 +164,8 @@ def checkpoint(name=None):
     (ROOT / "sql").mkdir(exist_ok=True)
     for step in ORDER[:ORDER.index(name) + 1]:
         shutil.copytree(ROOT / "checkpoints" / step, ROOT, dirs_exist_ok=True, ignore=skip)
+    importlib.invalidate_caches()
     print(f"your files are backed up in {backup.relative_to(ROOT)}")
-    reader = login_name("READER_URL")
     with owner() as db:                            # put the database back to the start, then replay sql/
         db.execute("drop schema if exists secure, gov cascade")
         db.execute(f"alter database {urlsplit(setting('OWNER_URL')).path.lstrip('/')} reset statement_timeout")
@@ -173,10 +186,10 @@ def usage():
     total = sum(r["n"] for r in rows)
     print(f"\nBy person ({total} questions)")
     for r in rows:
-        print(f"  {r['person']:<20}{r['n']:>5}  {r['n'] / total:>4.0%}  {r['refused']} refused  last {r['last']:%b %d %H:%M}")
+        print(f"  {r['person']:<20}{r['n']:>5}  {r['n'] / total:>4.0%}  {r['refused']} refused  last {r['last'].astimezone():%b %d %H:%M}")
     print("\nLast 10 questions, newest first")
     for r in recent:
-        print(f"  {r['person']:<16}{r['outcome']:<15}{r['detail'].get('metric') or r['tool']:<22}{(r['question'] or '')[:60]}")
+        print(f"  {r['person']:<18}{r['outcome']:<15}{r['detail'].get('metric') or r['tool']:<22}{(r['question'] or '')[:60]}")
     print("\nBacklog: definitions people needed and did not find")
     for g in gaps:
         print(f"  {g['question'][:60]}  ->  {g['missing'][:60]}")
@@ -283,6 +296,11 @@ async def test_2(mark):
 
 
 async def test_3(mark):
+    with owner() as db:
+        low = db.execute("select person, daily_limit from gov.people where daily_limit < 50").fetchall() if exists(db, "gov.people") else []
+    if low:
+        who = low[0]["person"]
+        return mark(False, "the daily limits leave room for this test", f"Set it back first: uv run lab.py limit {who} 200")
     stores = {}
     for person in ("casey.morgan", "alex.rivera"):
         async with Server(person) as s:
@@ -337,10 +355,12 @@ async def test_4(mark):
             await s.call("query_metric", metric="payroll_total", period="2026-12")
             if "no_definition_fits" in s.tools:
                 await s.call("no_definition_fits", what_is_missing="lab.py test")
-            rows = db.execute("select person, outcome from gov.audit_log where id > %s order by id", (last,)).fetchall()
+            rows = db.execute("select person, outcome, detail->>'metric' as metric from gov.audit_log where id > %s order by id", (last,)).fetchall()
             got = [r["outcome"] for r in rows]
             mark(got == ["answered", "refused", "no_definition"], "an answer, a refusal and a gap each leave one row", str(got))
             mark(bool(rows) and all(r["person"] == "casey.morgan" for r in rows), "each row names the person who asked")
+            mark(bool(rows) and rows[0]["metric"] == "retail_sales", "the row says which metric was used",
+                 "In the detail, put the metric under the key metric. The golden questions read it.")
             before = db.execute("select daily_limit from gov.people where person = 'casey.morgan'").fetchone()["daily_limit"]
             try:
                 db.execute("update gov.people set daily_limit = 1 where person = 'casey.morgan'")
@@ -349,7 +369,8 @@ async def test_4(mark):
             finally:
                 db.execute("update gov.people set daily_limit = %s where person = 'casey.morgan'", (before,))
             log = "function gov.log_question(text, text, jsonb, text, text, int)"
-            try:                                   # break the log on purpose
+            print("        (Next, the log is broken on purpose. An \"audit log\" line here is expected.)")
+            try:
                 db.execute(f"revoke execute on {log} from {login_name('APP_URL')}")
                 r = await s.sales()
                 mark("rows" not in r and "error" in r, "when the log cannot be written, nobody gets an answer", str(r)[:200])
@@ -376,8 +397,26 @@ async def golive(mark):
 
 
 def run_marks(work):
+    for login in LOGINS:                           # a missing .env stops here, with one clear line
+        setting(login)
+    file = ROOT / "server" / "server.py"
+    fix = "Ask Claude in your build terminal to fix it, or load a checkpoint."
+    try:
+        compile(file.read_text(encoding="utf-8-sig"), "server/server.py", "exec")
+    except FileNotFoundError:
+        sys.exit("There is no server/server.py. Load a checkpoint.")
+    except SyntaxError as e:
+        sys.exit(f"server/server.py has a mistake on line {e.lineno}: {e.msg}\n{fix}")
     mark = Marks()
-    asyncio.run(work(mark))
+    try:
+        asyncio.run(work(mark))
+    except psycopg.OperationalError:
+        raise
+    except Exception:                              # most often the server stopped as it started
+        r = subprocess.run([sys.executable, str(file)], stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if not r.returncode:
+            raise
+        sys.exit(f"\nserver/server.py did not start: {(r.stderr.strip().splitlines() or ['no message'])[-1]}\n{fix}")
     print("\nAll passed." if not mark.failed else f"\n{mark.failed} did not pass.")
     sys.exit(1 if mark.failed else 0)
 
@@ -470,9 +509,14 @@ def main():
     commands = {"check": check, "board": lambda: print(BOARD), "apply": apply_sql, "signin": signin,
                 "limit": limit, "usage": usage, "golden": golden, "checkpoint": checkpoint}
     if not a or a[0] not in commands:
-        sys.exit(__doc__)
+        sys.exit(__doc__ + (f"\nThere is no command like: {' '.join(a)}" if a else ""))
     commands[a[0]](*a[1:{"signin": 2, "checkpoint": 2, "limit": 3}.get(a[0], 1)])
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except lab_db.SettingProblem as e:
+        sys.exit(str(e))
+    except psycopg.OperationalError as e:
+        sys.exit(f"The database could not be reached. Check that you are online, then try again.\n{e}")

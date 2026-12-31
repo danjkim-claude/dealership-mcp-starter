@@ -62,7 +62,7 @@ metrics:
 
   appointments_shown:
     name: Appointments shown
-    meaning: Sales appointments where the customer arrived, counted on the day of the appointment.
+    meaning: Sales appointments where the customer arrived, counted on the day of the appointment. Counts visits, so one customer can count twice.
     grain: One row per appointment
     status: working
     owner: BDC manager

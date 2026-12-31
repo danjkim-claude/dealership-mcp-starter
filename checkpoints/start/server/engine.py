@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
+from mcp.server.mcpserver.exceptions import ToolError
 
 FIELDS = ["name", "meaning", "grain", "breakdowns", "status", "owner", "test"]
 STATUSES = ["agreed", "working", "proposed", "refused"]
@@ -17,16 +18,36 @@ class Refusal(Exception):
     """The server will not answer, and says why."""
 
 
+class CatalogProblem(ToolError, ValueError):
+    """catalog.yaml cannot be used. Claude is shown the message."""
+
+
 def load():
     """Read the catalog fresh each time, so an edit counts on the next question."""
-    catalog = yaml.safe_load(CATALOG.read_text(encoding="utf-8"))
+    try:
+        catalog = yaml.safe_load(CATALOG.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        raise CatalogProblem("There is no server/catalog.yaml yet. That is Lab 2.") from None
+    except (yaml.YAMLError, UnicodeDecodeError) as e:
+        raise CatalogProblem(f"server/catalog.yaml could not be read. {e}") from None
+    try:
+        return check(catalog)
+    except (AttributeError, KeyError, TypeError) as e:
+        raise CatalogProblem(f"server/catalog.yaml is not laid out like take-home/catalog-template.yaml. Look at: {e}") from None
+
+
+def check(catalog):
+    if not isinstance(catalog, dict) or not catalog.get("metrics") or not catalog.get("schema"):
+        raise CatalogProblem("server/catalog.yaml needs a schema line and at least one entry under metrics.")
     for key, m in catalog["metrics"].items():
         if m.get("status") not in STATUSES:
-            raise ValueError(f"{key}: status must be one of {', '.join(STATUSES)}")
+            raise CatalogProblem(f"{key}: status must be one of {', '.join(STATUSES)}")
         needed = ["name", "reason"] if m["status"] == "refused" else FIELDS + ["from", "value", "date"]
         missing = [f for f in needed if f not in m]
         if missing:
-            raise ValueError(f"{key}: missing {', '.join(missing)}")
+            raise CatalogProblem(f"{key}: missing {', '.join(missing)}")
+        if m["status"] != "refused" and not {"period", "equals"} <= set(m["test"]):
+            raise CatalogProblem(f"{key}: test needs a period and a known number, like {{period: 2026-12, equals: 592}}")
     return catalog
 
 

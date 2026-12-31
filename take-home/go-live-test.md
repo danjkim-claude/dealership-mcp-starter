@@ -10,6 +10,7 @@ Run this before you let anyone at your group use it, and again after every chang
 6. **A question with no definition.** No number is given and it lands on the backlog.
 7. **The log.** Every question above is there, with the right person.
 8. **Golden questions.** At least ten, in the words your managers use. Every rights question passes.
-9. **Off switch.** You know how to turn it off, and you have tried it.
+9. **Saved reports.** A report the executive made is not somewhere a manager can open. The file keeps the rights of whoever made it.
+10. **Off switch.** You know how to turn it off, and you have tried it.
 
 If any of 1 to 4 fails, do not release.

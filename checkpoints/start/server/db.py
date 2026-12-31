@@ -4,9 +4,14 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
+from mcp.server.mcpserver.exceptions import ToolError
 from psycopg.rows import dict_row
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+class SettingProblem(ToolError):
+    """Something is wrong with .env. Claude is shown the message."""
 
 
 def setting(name):
@@ -15,10 +20,16 @@ def setting(name):
         return os.environ[name]
     env = ROOT / ".env"
     if env.exists():
-        for line in env.read_text(encoding="utf-8-sig").splitlines():
+        try:
+            text = env.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            raise SettingProblem(".env was saved in a format this cannot read. Copy your seat file again and rename the copy to .env.") from None
+        for line in text.splitlines():
             if line.strip().startswith(name + "="):
                 return line.split("=", 1)[1].strip().strip("\"'")
-    raise SystemExit(f"{name} is missing. Save your seat file as .env in {ROOT}")
+    wrong = [f.name for f in [ROOT / ".env.txt", *sorted(ROOT.glob("seat-*.env*"))] if f.exists()]
+    hint = f" You have {wrong[0]} here. Rename it to exactly .env" if wrong and not env.exists() else ""
+    raise SettingProblem(f"{name} is missing. Save your seat file as .env in {ROOT}.{hint}")
 
 
 @contextmanager

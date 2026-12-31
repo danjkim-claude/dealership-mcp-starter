@@ -26,7 +26,7 @@ Read what it wrote. Would your controller agree with the `meaning` line?
 
 ## 2. Swap the tools (10 min)
 
-> In server/server.py, replace list_tables and run_sql with three tools: list_metrics, describe_metric(metric) and query_metric(metric, period, by, stores, compare). Use engine.load() and engine.answer(), on the READER_URL login. by and stores are lists and default to empty. compare defaults to an empty string. When engine.Refusal is raised, return {"refused": the reason}. In the tool descriptions, tell Claude to start with list_metrics, to give the status with every number, and to pass on a refusal and stop.
+> In server/server.py, replace list_tables and run_sql with three tools: list_metrics, describe_metric(metric) and query_metric(metric, period, by, stores, compare). Use engine.load() and engine.answer(), on the READER_URL login. by and stores are lists and default to empty. compare defaults to an empty string. When engine.Refusal is raised, return {"refused": the reason}. In the tool descriptions, tell Claude to treat today as January 5, 2027, to start with list_metrics, to give the status with every number, and to pass on a refusal and stop.
 
 Restart Claude in `ask/` and ask the Lab 1 question again. It should say 592.
 
@@ -56,7 +56,7 @@ Each one needs a known number, worked out a second way and not from the metric i
 
 | Key | What it is | Number |
 |---|---|---|
-| `total_gross` | Front plus back gross on retail sales | $2,012,898.78 |
+| `total_gross` | Front plus back gross on the same deals as `retail_sales`, leases included | $2,012,898.78 |
 | `repair_orders` | Closed repair orders, not voided | 2,224 |
 | `customer_pay_sales` | Customer-pay labor plus parts, not voided | $622,663.31 |
 | `leads` | Every lead, by created date | 2,070 |
@@ -64,7 +64,7 @@ Each one needs a known number, worked out a second way and not from the metric i
 | `expenses` | Store expenses | $738,697.92 |
 | `payroll_total` | Gross pay, by pay month | $982,891.09 |
 
-Run the test again after each one. It checks every known number:
+Add one, or ask for the whole table in one prompt. Then run the test again. It checks every known number:
 
     uv run lab.py test 2
 

@@ -3,6 +3,7 @@
     "blockReadsOutsideWorkingDirectories": true,
     "blockWritesOutsideWorkingDirectories": true,
     "allow": ["mcp__dealership", "Edit(/reports/**)"],
-    "deny": ["Bash", "PowerShell", "Monitor", "WebFetch", "WebSearch"]
+    "deny": ["Bash", "PowerShell", "Monitor", "WebFetch", "WebSearch",
+             "Edit(/.mcp.json)", "Edit(/.claude/settings.json)", "Edit(/.claude/settings.local.json)"]
   }
 }

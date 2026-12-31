@@ -30,9 +30,13 @@ Windows, in PowerShell:
 
 Close the terminal and open a new one. Check: `uv --version` prints a version number.
 
-**3. This repository on your laptop.** Clone it, or use the green Code button, then Download ZIP. Open a terminal in the folder.
+**3. This repository on your laptop.** Clone it, or use the green Code button, then Download ZIP. Open a terminal in the folder that has `lab.py` in it. A ZIP can unpack as a folder inside a folder, so go in one more if you do not see it.
 
-**4. Your practice database login.** You are sent a file called `seat-NN.env`. Save it in this folder and rename it to `.env`, with the dot and nothing after it. Then run:
+**4. Your practice database login.** You are sent a file called `seat-NN.env`. Save it in this folder and rename it to `.env`, with the dot and nothing after it. Windows can add a hidden `.txt`, so rename it in the terminal, with your own number in place of `NN`. This works on Mac and in PowerShell:
+
+    mv seat-NN.env .env
+
+Then run:
 
     uv run lab.py check
 
@@ -69,7 +73,7 @@ Stuck, or behind? Load the checkpoint and carry on. Your own files are backed up
 
 ## Commands
 
-`uv run lab.py` on its own lists them all. The ones you use most:
+Run these from this folder, not from `ask/`. `uv run lab.py` on its own lists them all. The ones you use most:
 
     uv run lab.py test 2                 check your work for a lab
     uv run lab.py signin casey.morgan    choose who is asking (from Lab 3)

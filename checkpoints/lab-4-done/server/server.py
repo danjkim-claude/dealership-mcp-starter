@@ -72,17 +72,20 @@ def describe_metric(metric: str) -> dict:
 def query_metric(question: str, metric: str, period: str, by: list[str] = [], stores: list[str] = [],
                  compare: str = "") -> dict:
     """Get the number for one defined metric. Covers only the stores the signed-in person may see.
-    If they ask for a metric that is marked refused or limited, call this anyway so the refusal is logged.
+    If they ask for a metric that is marked refused, call this anyway so the refusal is logged. One with "needs" is
+    limited to some people: call it, and the server decides.
 
     question: what the person asked, in their words. It goes in the audit log.
     metric: a key from list_metrics.
     period: yesterday, month_to_date, last_month, year_to_date, or a month like 2026-11.
+        Today is January 5, 2027 in the practice data, so last_month is December 2026.
     by: breakdowns listed for that metric, for example ["store"].
     stores: store names to limit to. Leave empty for all the person can see.
     compare: "goal" or "last_year". Leave empty for neither.
 
-    Always give the status and the stores included with the number. If the answer is "refused", pass on
-    the reason and stop.
+    Always give the status with the number: agreed is signed off, working is in use but not signed off,
+    proposed is a first draft. Always say which stores are included. It may not be the whole group.
+    If the answer is "refused", pass on the reason and stop.
     """
     def work():
         with connect("APP_URL", person=who()) as conn:
@@ -117,7 +120,8 @@ def run_sql(question: str, sql: str) -> dict:
     """Read-only SQL on the secure schema, for the few people allowed to use it. Only when no metric fits.
     Tell the person the number came from hand-written SQL and not from an agreed definition.
     Views: secure.stores, deals, repair_orders, leads, appointments, expenses, goals. Columns are in information_schema.
-    In deals, sale_class is 1 retail, 2 lease, 3 wholesale, 4 dealer trade, and deal_status U means unwound.
+    In deals, sale_class is 1 retail, 2 lease, 3 wholesale, 4 dealer trade, deal_status U means unwound, and stock_type
+    is N new, U used. Unless asked otherwise, count sale_class 1 and 2 that are not unwound.
 
     question: what the person asked, in their words. It goes in the audit log with the SQL.
     """
