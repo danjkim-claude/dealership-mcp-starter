@@ -1,0 +1,8 @@
+.env
+.signed-in-as
+.venv/
+__pycache__/
+backups/
+ask/reports/*
+!ask/reports/.gitkeep
+.claude/settings.local.json

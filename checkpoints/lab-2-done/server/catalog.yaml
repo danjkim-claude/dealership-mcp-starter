@@ -1,0 +1,138 @@
+# The metrics catalog. One entry per number your group agrees on.
+#
+# status   agreed    leadership signed off
+#          working   in use, not signed off
+#          proposed  a first draft
+#          refused   the server will not answer, and gives the reason
+#
+# from, value, only and date are the parts the server builds the query from.
+
+schema: raw
+
+# Days the stores are closed. Used to work out how much of a monthly goal should be done by now.
+closed:
+  weekdays: [Sunday]
+  dates: ["01-01", "12-25"]
+
+metrics:
+
+  retail_sales:
+    name: Retail sales
+    meaning: Cars sold or leased to a customer. No wholesale, no dealer trades, no unwound deals.
+    grain: One row per deal
+    status: agreed
+    owner: Controller
+    from: deals
+    value: count(*)
+    only: t.sale_class in ('1', '2') and t.deal_status <> 'U'
+    date: contract_date
+    breakdowns:
+      store: yes
+      new_or_used: "case t.stock_type when 'N' then 'New' else 'Used' end"
+      sale_or_lease: "case t.sale_class when '2' then 'Lease' else 'Sale' end"
+    goal: units
+    test: {period: 2026-12, equals: 592}
+
+  total_gross:
+    name: Total gross
+    meaning: Front plus back gross on retail sales, as booked on the deal. Before any later adjustments.
+    grain: One row per deal
+    status: working
+    owner: Controller
+    from: deals
+    value: sum(t.front_gross + t.back_gross)
+    only: t.sale_class in ('1', '2') and t.deal_status <> 'U'
+    date: contract_date
+    breakdowns:
+      store: yes
+      new_or_used: "case t.stock_type when 'N' then 'New' else 'Used' end"
+    test: {period: 2026-12, equals: 2012898.78}
+
+  leads:
+    name: Leads
+    meaning: Every lead created in the CRM, including repeat leads from the same person.
+    grain: One row per lead
+    status: working
+    owner: Marketing director
+    from: leads
+    value: count(*)
+    date: created_date
+    breakdowns: {store: yes}
+    test: {period: 2026-12, equals: 2070}
+
+  appointments_shown:
+    name: Appointments shown
+    meaning: Sales appointments where the customer arrived, counted on the day of the appointment.
+    grain: One row per appointment
+    status: working
+    owner: BDC manager
+    from: appointments
+    value: count(*)
+    only: t.status = 'A'
+    date: appointment_date
+    breakdowns: {store: yes}
+    test: {period: 2026-12, equals: 524}
+
+  repair_orders:
+    name: Repair orders
+    meaning: Closed repair orders of every pay type. No voided tickets.
+    grain: One row per repair order
+    status: agreed
+    owner: Fixed operations director
+    from: repair_orders
+    value: count(*)
+    only: not t.voided
+    date: closed_date
+    breakdowns:
+      store: yes
+      pay_type: "case t.pay_type when 'C' then 'Customer' when 'W' then 'Warranty' else 'Internal' end"
+    goal: repair_orders
+    test: {period: 2026-12, equals: 2224}
+
+  customer_pay_sales:
+    name: Customer-pay service sales
+    meaning: Labor plus parts on closed customer-pay repair orders. No warranty, no internal work.
+    grain: One row per repair order
+    status: working
+    owner: Fixed operations director
+    from: repair_orders
+    value: sum(t.labor_sale + t.parts_sale)
+    only: t.pay_type = 'C' and not t.voided
+    date: closed_date
+    breakdowns: {store: yes}
+    test: {period: 2026-12, equals: 622663.31}
+
+  payroll_total:
+    name: Total payroll
+    meaning: Gross pay for all departments, by month. The current month has nothing until it closes.
+    grain: One row per employee per month
+    status: working
+    owner: Controller
+    from: payroll
+    value: sum(t.gross_pay)
+    date: pay_month
+    breakdowns:
+      store: yes
+      department: t.department
+    test: {period: 2026-12, equals: 982891.09}
+
+  expenses:
+    name: Store expenses
+    meaning: Rent, advertising, shop supplies and floor plan interest, by month. The current month has nothing until it closes.
+    grain: One row per store, month and account
+    status: proposed
+    owner: Controller
+    from: expenses
+    value: sum(t.amount)
+    date: month
+    breakdowns:
+      store: yes
+      account: t.account
+    test: {period: 2026-12, equals: 738697.92}
+
+  leads_by_source:
+    name: Leads by source
+    status: refused
+    reason: >-
+      Most leads since mid-June 2026 have no source recorded, so a count by source would be wrong.
+      Total leads are fine. Ask the marketing director when the feed is fixed.

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "dealership": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--project", "..", "../server/server.py"],
+      "env": {}
+    }
+  }
+}

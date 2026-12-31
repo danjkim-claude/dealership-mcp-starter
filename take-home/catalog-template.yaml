@@ -1,0 +1,32 @@
+# Catalog template. Copy one entry per number your group agrees on.
+# Start with five. Get your controller to agree the "meaning" line of each before you build it.
+
+schema: raw                 # the schema the server reads. Change to "secure" once user rights are in place.
+
+closed:                     # days you do not sell. Used to work out goal to date.
+  weekdays: [Sunday]
+  dates: ["01-01", "12-25"]
+
+metrics:
+
+  your_metric:                              # short key, no spaces. Claude uses this.
+    name: Your metric                       # what people call it
+    meaning: What counts. What does not.    # one or two sentences a manager would understand
+    grain: One row per ...                  # what one row of the table stands for
+    status: proposed                        # agreed, working, proposed or refused
+    owner: A role, not a name               # who settles an argument about it
+    from: deals                             # the table or view. Call it "t" in the lines below.
+    value: count(*)                         # or sum(t.some_amount)
+    only: t.some_code in ('1', '2')         # which rows count. Leave the line out if all of them do.
+    date: contract_date                     # the date that decides which month it lands in
+    breakdowns:
+      store: yes                            # built in
+      new_or_used: "case t.stock_type when 'N' then 'New' else 'Used' end"
+    # goal: units                           # only if the goals table has one
+    test: {period: 2026-12, equals: 0}      # one known number, from the statement or the board
+
+  # A number you know is wrong. Say so, so nobody gets a confident answer from it.
+  # your_broken_metric:
+  #   name: Your broken metric
+  #   status: refused
+  #   reason: Why, and who to ask.
