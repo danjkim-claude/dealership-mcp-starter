@@ -6,7 +6,7 @@ Everything you need for the two sessions on January 5, 2027. The dealership data
 
 You need a laptop you can install software on, Mac or PC.
 
-**1. Claude Code, installed and signed in.** Already have it? Run `claude update`. You need version 2.1.314 or newer.
+**1. Claude Code, installed and signed in.** Already have it? Run `claude update` (if you installed it with Homebrew, run `brew upgrade claude-code`). You need version 2.1.314 or newer.
 
 Mac:
 
@@ -38,7 +38,7 @@ Close the terminal and open a new one. Check: `uv --version` prints a version nu
 
 It prints `connected`. You are ready. The first run takes a minute while it installs.
 
-If a check does not pass, join the setup call.
+If a check does not pass, reply to the email your login came in.
 
 Also bring the column headings of one report you build by hand today. Headings only, with no names and no numbers.
 
