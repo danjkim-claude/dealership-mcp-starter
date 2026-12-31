@@ -4,7 +4,9 @@ Everything you need for the two sessions on January 5, 2027. The dealership data
 
 ## Before you arrive (about 30 minutes)
 
-You need a laptop you can install software on, Mac or PC.
+You need a laptop you can install software on, Mac (macOS 13 or newer) or PC (Windows 10 or newer). If it is a locked company laptop, ask IT now.
+
+You also need a paid Claude plan, Pro or higher. The free plan does not include Claude Code.
 
 **1. Claude Code, installed and signed in.** Already have it? Run `claude update` (if you installed it with Homebrew, run `brew upgrade claude-code`). You need version 2.1.314 or newer.
 
