@@ -8,19 +8,7 @@ You need a laptop you can install software on, Mac (macOS 13 or newer) or PC (Wi
 
 You also need a paid Claude plan, Pro or higher. The free plan does not include Claude Code.
 
-**1. Claude Code, installed and signed in.** Already have it? Run `claude update` (if you installed it with Homebrew, run `brew upgrade claude-code`). You need version 2.1.314 or newer.
-
-Mac:
-
-    curl -fsSL https://claude.ai/install.sh | bash
-
-Windows, in PowerShell:
-
-    irm https://claude.ai/install.ps1 | iex
-
-Check: `claude --version` prints a version number. Then run `claude` once and sign in.
-
-**2. uv.** It runs the Python in this repository and installs Python for you if you do not have it.
+**1. uv.** Install this first, because its installer also lets your terminal find Claude Code. It runs the Python in this repository and installs Python for you if you do not have it.
 
 Mac:
 
@@ -31,6 +19,18 @@ Windows, in PowerShell:
     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 
 Close the terminal and open a new one. Check: `uv --version` prints a version number.
+
+**2. Claude Code, installed and signed in.** Already have it? Run `claude update` (if you installed it with Homebrew, run `brew upgrade claude-code`). You need version 2.1.314 or newer.
+
+Mac:
+
+    curl -fsSL https://claude.ai/install.sh | bash
+
+Windows, in PowerShell:
+
+    irm https://claude.ai/install.ps1 | iex
+
+Check: `claude --version` prints a version number. If it is not found, close the terminal, open a new one and try again. Then run `claude` once and sign in.
 
 **3. This repository on your laptop.** Clone it, or use the green Code button, then Download ZIP. Open a terminal in the folder that has `lab.py` in it. A ZIP can unpack as a folder inside a folder, so go in one more if you do not see it.
 
